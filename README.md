@@ -57,29 +57,6 @@ The design is verified using a Verilog testbench with the following test scenari
 
 The testbench also generates a VCD waveform file for signal-level debugging.
 
-## Simulation
-
-The project can be simulated using **Icarus Verilog and GTKWave**.
-
-### 1. Compile
-
-```bash
-iverilog -g2012 -o uart_sim fifo.v uart_tx.v uart_rx.v uart_top.v tb_uart_top.v
-```
-
-### 2. Run Simulation
-
-```bash
-vvp uart_sim
-```
-
-### 3. View Waveforms
-
-```bash
-gtkwave uart_top_tb.vcd
-```
-
-The simulation prints PASS/FAIL messages for the implemented test scenarios.
 
 ## Project Structure
 
@@ -98,9 +75,44 @@ uart_26
 
 ## Tools Used
 
-- Verilog HDL
-- Xilinx Vivado / Icarus Verilog
-- GTKWave
+- **HDL:** Verilog
+- **Simulation and Verification:** Xilinx Vivado
+- **Design and Debugging:** Vivado Simulator (XSim)
+  
+
+## How to Run the Project (Vivado)
+
+### 1. Create a Vivado Project
+- Open Xilinx Vivado.
+- Select **Create Project**.
+- Enter the project name as `uart_26`.
+- Select **RTL Project**.
+- Add the following Verilog design files:
+  - `fifo.v`
+  - `uart_tx.v`
+  - `uart_rx.v`
+  - `uart_top.v`
+
+### 2. Add Testbench
+- Add `tb_uart_top.v` under Simulation Sources.
+- Set `tb_uart_top` as the simulation top module.
+
+### 3. Run Simulation
+- Open **Flow Navigator → Simulation**.
+- Select **Run Simulation → Run Behavioral Simulation**.
+- Observe the simulation output in the Tcl Console.
+- Check the waveforms to verify UART transmission, reception, FIFO operation, and error detection.
+
+### 4. Verify Results
+Check the following:
+- Correct transmission and reception of data.
+- Proper FIFO read/write operation.
+- FIFO full and empty flag behavior.
+- Parity error detection.
+- Framing error detection.
+
+The simulation can be debugged using Vivado's waveform viewer and simulation console.
+
 
 ## Learning Outcomes
 
