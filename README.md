@@ -1,2 +1,113 @@
-# UART-integrated-with-synchronous-fifo
-give small description of the project  A UART transceiver written in Verilog, with 16-byte TX and RX FIFOs. It sends and receives 8-bit bytes with even or odd parity and one stop bit, and flags framing and parity errors. A self-checking testbench verifies loopback transfers, FIFO full detection, and error handling.
+
+# UART Communication System with FIFO Buffering
+
+## Overview
+
+Designed and implemented a UART (Universal Asynchronous Receiver-Transmitter) communication system in Verilog with independent Transmit (TX) and Receive (RX) paths, each integrated with a 16-byte synchronous FIFO buffer.
+
+The design supports 8-bit data transmission with configurable even/odd parity and one stop bit. A loopback testbench is used to verify data transmission, FIFO operation, and error detection.
+
+## Architecture
+
+The system consists of the following modules:
+
+- **UART Transmitter (`uart_tx.v`):** Serializes 8-bit parallel data and transmits it using UART framing with start, parity, and stop bits.
+- **UART Receiver (`uart_rx.v`):** Receives serial data, samples bits at their centers, reconstructs the original byte, and checks parity and framing errors.
+- **Synchronous FIFO (`fifo.v`):** Implements a parameterized FIFO buffer with configurable data width and address width. Uses read/write pointers with an additional wrap-around bit for full/empty detection.
+- **Top Module (`uart_top.v`):** Integrates the TX FIFO, UART transmitter, UART receiver, and RX FIFO to provide buffered bidirectional communication.
+- **Testbench (`tb_uart_top.v`):** Performs simulation-based verification using loopback communication and fault injection.
+
+## Key Features
+
+- 8-bit UART data transmission (LSB first).
+- Configurable even and odd parity (8E1 / 8O1).
+- Single stop-bit UART framing.
+- Independent 16-byte TX and RX FIFO buffers.
+- Synchronous FIFO with full and empty flag generation.
+- Two-stage synchronizer for the asynchronous RX input.
+- Mid-bit sampling for reliable data reception.
+- Parity error and framing error detection.
+- Loopback-based functional verification.
+- Fault injection to verify error detection and rejection of corrupted frames.
+
+## Design Parameters
+
+| Parameter | Value | Description |
+|---|---:|---|
+| Clock frequency | 100 MHz (testbench) | System clock |
+| CLKS_PER_BIT | 16 (testbench) | Clock cycles per UART bit |
+| Data width | 8 bits | UART payload |
+| FIFO address width | 4 | FIFO depth = 16 |
+| Parity | Even / Odd | Configurable |
+| Stop bits | 1 | UART framing |
+
+**Note:** `CLKS_PER_BIT` is configurable. The testbench uses 16 clock cycles per bit to accelerate simulation.
+
+## Verification and Testing
+
+The design is verified using a Verilog testbench with the following test scenarios:
+
+1. **Loopback Data Transfer:** Transmits multiple bytes through the TX FIFO and UART transmitter, receives them through the UART receiver, and checks the received data against expected values.
+
+2. **FIFO Full Flag:** Tests FIFO capacity and verifies the full flag when the buffer reaches its capacity.
+
+3. **Framing Error Detection:** Introduces an invalid stop bit and checks whether the receiver detects the framing error and rejects the corrupted frame.
+
+4. **Parity Error Detection:** Injects a bit error into the serial data stream and verifies parity error detection and rejection of the corrupted byte.
+
+The testbench also generates a VCD waveform file for signal-level debugging.
+
+## Simulation
+
+The project can be simulated using **Icarus Verilog and GTKWave**.
+
+### 1. Compile
+
+```bash
+iverilog -g2012 -o uart_sim fifo.v uart_tx.v uart_rx.v uart_top.v tb_uart_top.v
+```
+
+### 2. Run Simulation
+
+```bash
+vvp uart_sim
+```
+
+### 3. View Waveforms
+
+```bash
+gtkwave uart_top_tb.vcd
+```
+
+The simulation prints PASS/FAIL messages for the implemented test scenarios.
+
+## Project Structure
+
+```text
+uart_26
+│
+├── fifo.v
+├── uart_tx.v
+├── uart_rx.v
+├── uart_top.v
+├── tb_uart_top.v
+│
+├── simulation_waveform      (Generated after simulation)
+└── README.md
+```
+
+## Tools Used
+
+- Verilog HDL
+- Xilinx Vivado / Icarus Verilog
+- GTKWave
+
+## Learning Outcomes
+
+- Understanding UART serial communication and framing.
+- Designing parameterized synchronous FIFOs.
+- Implementing FSM-based transmitter and receiver architectures.
+- Handling asynchronous serial inputs using synchronizers.
+- Implementing parity generation and error detection.
+- Developing self-checking simulation testbenches and debugging waveforms.
+
